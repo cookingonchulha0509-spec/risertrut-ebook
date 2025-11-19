@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Panel – eBook Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- No Razorpay checkout script needed anymore -->
+
+    <style>
+        /* General Styles */
+        :root {
+            --primary-bg: #f8f9fa;
+            --card-bg: #FFFFFF;
+            --text-color: #343a40;
+            --accent-color: #FFC107;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --border-color: #dee2e6;
+            --star-inactive-color: #ddd;
+            --accent-hover-color: #e0a800; /* For button hover */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Page Transitions */
+        .page {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: var(--accent-color);
+            color: #fff;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            background-color: var(--accent-hover-color); /* Use hover color */
+            box-shadow: 0 7px 20px rgba(255, 193, 7, 0.5);
+        }
+        /* --- NEW: Guest Button Style --- */
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: var(--text-color);
+            box-shadow: none;
+        }
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+            box-shadow: none;
+            transform: translateY(-2px);
+        }
+
+
+        /* --- UPDATED: Professional Auth Forms --- */
+        .form-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .form-card {
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px var(--shadow-color);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-card h2 { margin-top: 0; margin-bottom: 25px; font-weight: 600; }
+        .form-card .logo {
+             font-size: 28px;
+             font-weight: 700;
+             margin-bottom: 20px;
+        }
+        .form-card input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: box-shadow 0 0.3s, border-color 0.3s;
+        }
+        .form-card input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.2);
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        /* --- NEW: Divider --- */
+        .divider {
+            margin: 25px 0;
+            text-align: center;
+            color: #adb5bd;
+            position: relative;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background-color: var(--border-color);
+        }
+        .divider::before { left: 0; }
+        .divider::after { right: 0; }
+
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+        .header h1 { font-size: 24px; margin: 0; }
+
+        /* Featured Section */
+        .featured-section {
+            width: 100%; margin-bottom: 30px; text-align: center;
+        }
+        .featured-section img {
+            width: 100%; height: auto; max-height: 400px; object-fit: cover;
+            border-radius: 12px; box-shadow: 0 8px 30px var(--shadow-color);
+        }
+        .featured-section h2 { margin-top: 20px; }
+
+        /* Search Bar */
+        .search-container { margin-bottom: 40px; }
+        .search-bar {
+            width: 100%; padding: 15px; border: 1px solid var(--border-color);
+            border-radius: 12px; font-size: 18px; box-sizing: border-box;
+            box-shadow: 0 4px 15px var(--shadow-color);
+        }
+
+        /* Book Grid */
+        .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        .book-card {
+            background-color: var(--card-bg); border-radius: 12px;
+            box-shadow: 0 6px 25px var(--shadow-color); overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s; cursor: pointer;
+            display: flex; flex-direction: column;
+        }
+        .book-card:hover { transform: translateY(-8px); box-shadow: 0 10px 35px rgba(0,0,0,0.12); }
+        .book-card img { width: 100%; height: 220px; object-fit: cover; }
+        .book-card-content { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+        .book-card h3 { margin: 0 0 10px; }
+        .book-card p { font-size: 14px; color: #666; margin-bottom: 15px; flex-grow: 1; }
+        .book-info { display: flex; justify-content: space-between; align-items: center; }
+        .price { font-size: 20px; font-weight: 700; color: var(--accent-color); }
+
+        /* Book Details Page */
+        .book-details-container { display: flex; gap: 40px; margin-top: 30px; }
+        .book-details-image { flex: 1; max-width: 400px; }
+        .book-details-image img { width: 100%; border-radius: 12px; box-shadow: 0 8px 30px var(--shadow-color); }
+        .book-details-info { flex: 2; }
+        .book-details-info h1 { margin-top: 0; font-size: 36px; }
+        .book-details-info .price { font-size: 28px; margin: 20px 0; }
+
+        /* Reviews Section */
+        .reviews-section, .add-review {
+            margin-top: 40px; background: var(--card-bg); padding: 30px;
+            border-radius: 12px; box-shadow: 0 6px 25px var(--shadow-color);
+        }
+        .review-card {
+            background-color: #f9f9f9; padding: 20px; border-radius: 8px;
+            margin-bottom: 15px; border-left: 4px solid var(--accent-color);
+        }
+        .review-card p { margin: 5px 0 0; }
+        .review-card strong { font-size: 14px; color: #555; }
+        
+        .add-review textarea {
+            width: calc(100% - 24px); padding: 12px; border-radius: 8px;
+            border: 1px solid var(--border-color); margin-top: 15px; margin-bottom: 10px;
+        }
+        
+        /* Interactive Star Rating */
+        .star-rating-interactive { margin-bottom: 15px; }
+        .star-rating-interactive .star {
+            font-size: 2.5rem; color: var(--star-inactive-color); cursor: pointer;
+            transition: color 0.2s, transform 0.2s; display: inline-block;
+        }
+        .star-rating-interactive .star:hover { transform: scale(1.2); }
+        .star-rating-interactive .star.selected, .star-rating-interactive .star.hovered { color: var(--accent-color); }
+
+        /* Toast & Loader */
+        #toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background-color: #333;
+            color: #fff; padding: 15px 30px; border-radius: 50px; visibility: hidden; opacity: 0;
+            transition: all 0.5s; z-index: 1000; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
+        .loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.9); display: flex; justify-content: center; align-items: center; z-index: 9999;
+        }
+        .loader-spinner {
+            border: 8px solid #f3f3f3; border-top: 8px solid var(--accent-color);
+            border-radius: 50%; width: 60px; height: 60px; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .book-details-container { flex-direction: column; }
+            .header { flex-direction: column; gap: 10px; }
+            .book-details-info h1 { font-size: 28px; }
+            .form-card { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader" class="loader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <div id="toast"></div>
+
+    <!-- --- UPDATED: Login/Signup Page with Guest Login --- -->
+    <div id="loginPage" class="page">
+        <div class="form-container">
+            <div class="form-card">
+                <div class="logo">📚 eBook Store</div>
+                <h2>Welcome Back!</h2>
+                <input type="email" id="email" placeholder="Email" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <div class="button-group">
+                    <button id="loginBtn" class="btn">Login</button>
+                    <button id="signupBtn" class="btn">Sign Up</button>
+                </div>
+                <div class="divider">or</div>
+                <button id="guestBtn" class="btn btn-secondary">Continue as Guest</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Home Page -->
+    <div id="homePage" class="page">
+        <div class="container">
+            <div class="header">
+                <h1 id="welcomeMessage">📚 Welcome</h1>
+                <button id="logoutBtn" class="btn">Logout</button>
+            </div>
+            
+            <div class="featured-section">
+                <img src="https://loud-tomato-btvq0lcjdk.edgeone.app/Generated%20image%201%20(1).png?q=80&w=2835&auto=format&fit=crop" alt="Featured Book">
+                <h2>Find Your Next Great Read</h2>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" id="searchBar" class="search-bar" placeholder="Search by book title...">
+            </div>
+
+            <div id="bookGrid" class="book-grid"></div>
+        </div>
+    </div>
+
+    <!-- Book Details Page -->
+    <div id="detailsPage" class="page">
+        <div class="container">
+            <button id="backToHomeBtn" class="btn" style="margin-bottom: 20px;">← Back to Home</button>
+            <div id="bookDetails" class="book-details-container"></div>
+            
+            <div id="reviewsContainer">
+                <div class="reviews-section">
+                    <h2>User Reviews</h2>
+                    <div id="reviewsList"></div>
+                </div>
+                
+                <div class="add-review">
+                    <h3>Add Your Review</h3>
+                    <div id="starRating" class="star-rating-interactive">
+                        <span class="star" data-value="1">⭐</span>
+                        <span class="star" data-value="2">⭐</span>
+                        <span class="star" data-value="3">⭐</span>
+                        <span class="star" data-value="4">⭐</span>
+                        <span class="star" data-value="5">⭐</span>
+                    </div>
+                    <textarea id="reviewText" rows="4" placeholder="Write your review here..."></textarea>
+                    <button id="submitReviewBtn" class="btn">Submit Review</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, signInAnonymously } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+        import { getDatabase, ref, onValue, set, get, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+
+        // Firebase Config
+        const firebaseConfig = {
+          apiKey: "AIzaSyBigXJAo1FmpxH4c2gifUCoBJe2hltaoTE",
+          authDomain: "repli-mate.firebaseapp.com",
+          databaseURL: "https://repli-mate-default-rtdb.firebaseio.com",
+          projectId: "repli-mate",
+          storageBucket: "repli-mate.firebasestorage.app",
+          messagingSenderId: "316690019973",
+          appId: "1:316690019973:web:44c4595e329fb0994bdbec"
+        };
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // Page elements
+        const loader = document.getElementById('loader');
+        const pages = {
+            login: document.getElementById('loginPage'),
+            home: document.getElementById('homePage'),
+            details: document.getElementById('detailsPage')
+        };
+        let currentBookId = null;
+        let booksData = {};
+        let selectedRating = 0;
+
+        // --- UTILITY FUNCTIONS ---
+        const showLoader = () => loader.style.display = 'flex';
+        const hideLoader = () => loader.style.display = 'none';
+
+        const showToast = (message) => {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        };
+
+        const showPage = (pageName) => {
+            Object.values(pages).forEach(page => page.classList.remove('active'));
+            pages[pageName].classList.add('active');
+            window.scrollTo(0, 0);
+        };
+
+        // --- Fetch Admin Settings (Kept for other potential settings, payment links removed) ---
+        const fetchAdminSettings = () => {
+            const settingsRef = ref(db, 'settings');
+            onValue(settingsRef, (snapshot) => {
+                const settings = snapshot.val();
+                if (settings) {
+                    // This area can be used for future admin settings
+                }
+            }, { onlyOnce: false }); // Listen for real-time updates
+        };
+
+        // --- AUTHENTICATION ---
+        onAuthStateChanged(auth, user => {
+            if (user) {
+                if (user.isAnonymous) {
+                    document.getElementById('welcomeMessage').textContent = `📚 Welcome, Guest`;
+                } else {
+                    document.getElementById('welcomeMessage').textContent = `📚 Welcome, ${user.email.split('@')[0]}`;
+                }
+                fetchBooks();
+                fetchAdminSettings(); 
+                showPage('home');
+            } else {
+                showPage('login');
+                hideLoader();
+            }
+        });
+
+        document.getElementById('loginBtn').addEventListener('click', () => {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            if (!email || !password) { showToast('Please enter email and password.'); return; }
+            signInWithEmailAndPassword(auth, email, password)
+                .then(() => showToast('Login Successful!'))
+                .catch(error => showToast(`Error: ${error.message}`));
+        });
+
+        document.getElementById('signupBtn').addEventListener('click', () => {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            if (!email || !password) { showToast('Please enter email and password.'); return; }
+            createUserWithEmailAndPassword(auth, email, password)
+                .then(() => {
+                    showToast('Signup Successful! Please login.');
+                    document.getElementById('email').value = '';
+                    document.getElementById('password').value = '';
+                })
+                .catch(error => showToast(`Error: ${error.message}`));
+        });
+
+        document.getElementById('guestBtn').addEventListener('click', () => {
+            signInAnonymously(auth)
+                .then(() => {
+                    showToast('Logged in as Guest!');
+                })
+                .catch((error) => {
+                    showToast(`Error: ${error.message}`);
+                });
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            signOut(auth).then(() => showToast('Logged out successfully.'));
+        });
+
+        // --- FETCH AND DISPLAY BOOKS ---
+        const fetchBooks = () => {
+            showLoader();
+            const booksRef = ref(db, 'books');
+            onValue(booksRef, (snapshot) => {
+                booksData = snapshot.val() || {};
+                renderBooks(booksData);
+                hideLoader();
+            }, { onlyOnce: true });
+        };
+
+        const renderBooks = (data) => {
+            const grid = document.getElementById('bookGrid');
+            grid.innerHTML = '';
+            if (!data || Object.keys(data).length === 0) {
+                grid.innerHTML = '<p style="text-align: center; width: 100%; padding: 20px;">No books available. Please check back later or contact support.</p>';
+                return;
+            }
+            for (const bookId in data) {
+                const book = data[bookId];
+                const avgRating = calculateAverageRating(book.reviews);
+                const bookCard = document.createElement('div');
+                bookCard.className = 'book-card';
+                bookCard.dataset.id = bookId;
+                bookCard.innerHTML = `
+                    <img src="${book.imageUrl || 'https://via.placeholder.com/300x220?text=No+Image'}" alt="${book.title || 'Untitled Book'}">
+                    <div class="book-card-content">
+                        <h3>${book.title || 'Untitled Book'}</h3>
+                        <p>${book.description ? book.description.substring(0, 80) : 'No description available.'}...</p>
+                        <div class="book-info">
+                             <div class="rating">${avgRating.toFixed(1)} ⭐</div>
+                             <!-- MODIFICATION: Price is now always FREE -->
+                             <div class="price">FREE</div>
+                        </div>
+                    </div>
+                `;
+                bookCard.addEventListener('click', () => showBookDetails(bookId));
+                grid.appendChild(bookCard);
+            }
+        };
+        
+        document.getElementById('searchBar').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            const filteredBooks = Object.keys(booksData)
+                .filter(key => booksData[key].title.toLowerCase().includes(searchTerm))
+                .reduce((obj, key) => {
+                    obj[key] = booksData[key];
+                    return obj;
+                }, {});
+            renderBooks(filteredBooks);
+        });
+
+        // --- BOOK DETAILS PAGE ---
+        const showBookDetails = (bookId) => {
+            currentBookId = bookId;
+            const book = booksData[bookId];
+            if (!book) {
+                showToast("Book details not found. Returning to home.");
+                showPage('home');
+                return;
+            }
+            const detailsContainer = document.getElementById('bookDetails');
+            detailsContainer.innerHTML = `
+                <div class="book-details-image">
+                    <img src="${book.imageUrl || 'https://via.placeholder.com/400x400?text=No+Image'}" alt="${book.title || 'Untitled Book'}">
+                </div>
+                <div class="book-details-info">
+                    <h1>${book.title || 'Untitled Book'}</h1>
+                    <p>${book.description || 'No description available.'}</p>
+                    <!-- MODIFICATION: Price is now always FREE -->
+                    <div class="price">FREE</div>
+                    <!-- MODIFICATION: Button text changed to "Read Now" and given a new ID for clarity -->
+                    <button id="readNowBtn" class="btn">Read Now</button>
+                </div>
+            `;
+            
+            // --- MODIFICATION: Event listener now handles the redirect ---
+            document.getElementById('readNowBtn').addEventListener('click', () => {
+                showToast('Redirecting to your book...');
+                // Redirects to the specified URL in the same tab
+                window.location.href = "https://buisness-ebook.vercel.app/";
+            });
+            
+            setupStarRating();
+            
+            const reviewsRef = ref(db, `books/${bookId}/reviews`);
+            onValue(reviewsRef, (snapshot) => {
+                 renderReviews(snapshot.val());
+            });
+
+            showPage('details');
+        };
+
+        document.getElementById('backToHomeBtn').addEventListener('click', () => showPage('home'));
+
+        // --- REVIEWS ---
+        const calculateAverageRating = (reviews) => {
+            if (!reviews) return 0;
+            const ratings = Object.values(reviews).map(r => r.rating);
+            if (ratings.length === 0) return 0;
+            const validRatings = ratings.filter(r => typeof r === 'number' && r >= 1 && r <= 5);
+            if (validRatings.length === 0) return 0;
+            return validRatings.reduce((acc, rating) => acc + rating, 0) / validRatings.length;
+        };
+        
+        const anonymizeEmail = (email) => {
+            if(!email) return "Guest";
+            const [localPart, domain] = email.split('@');
+            return `${localPart.length >= 2 ? localPart.substring(0, 2) : localPart}***@${domain}`;
+        };
+
+        const renderReviews = (reviews) => {
+            const reviewsList = document.getElementById('reviewsList');
+            reviewsList.innerHTML = '';
+            if (!reviews || Object.keys(reviews).length === 0) {
+                reviewsList.innerHTML = '<p>No reviews yet. Be the first to add one!</p>';
+                return;
+            }
+
+            const reviewsArray = Object.values(reviews).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+            reviewsArray.forEach(review => {
+                const reviewCard = document.createElement('div');
+                reviewCard.className = 'review-card';
+                reviewCard.innerHTML = `
+                    <strong>${anonymizeEmail(review.userEmail)} - ${'⭐'.repeat(review.rating || 0)}</strong>
+                    <p>${review.text || 'No review text provided.'}</p>
+                `;
+                reviewsList.appendChild(reviewCard);
+            });
+        };
+        
+        const setupStarRating = () => {
+            const stars = document.querySelectorAll('#starRating .star');
+            const setStars = (rating) => {
+                stars.forEach(star => {
+                    star.classList.toggle('selected', star.dataset.value <= rating);
+                });
+            };
+
+            stars.forEach(star => {
+                star.addEventListener('click', () => {
+                    selectedRating = parseInt(star.dataset.value);
+                    setStars(selectedRating);
+                });
+                star.addEventListener('mouseover', () => {
+                    stars.forEach(s => s.classList.remove('hovered'));
+                    for (let i = 0; i < parseInt(star.dataset.value); i++) { 
+                         if(stars[i]) stars[i].classList.add('hovered');
+                    }
+                });
+                 star.addEventListener('mouseout', () => {
+                    stars.forEach(s => s.classList.remove('hovered'));
+                    setStars(selectedRating); 
+                });
+            });
+            selectedRating = 0; 
+            setStars(0); 
+        };
+        
+        document.getElementById('submitReviewBtn').addEventListener('click', () => {
+            const user = auth.currentUser;
+            if (!user) {
+                showToast('You must be logged in to post a review.');
+                return;
+            }
+            const text = document.getElementById('reviewText').value.trim();
+
+            if (selectedRating === 0 || !text) {
+                showToast('Please provide a rating (1-5) and a review text.');
+                return;
+            }
+
+            const reviewData = {
+                rating: selectedRating,
+                text: text,
+                userId: user.uid,
+                userEmail: user.isAnonymous ? null : user.email,
+                timestamp: serverTimestamp()
+            };
+            
+            if (!currentBookId) {
+                showToast("Cannot submit review: No book selected.");
+                return;
+            }
+            const reviewsRef = ref(db, `books/${currentBookId}/reviews`);
+            push(reviewsRef, reviewData)
+                .then(() => {
+                    showToast('Review submitted successfully!');
+                    document.getElementById('reviewText').value = '';
+                    selectedRating = 0; 
+                    setupStarRating(); 
+                })
+                .catch(error => showToast(`Error submitting review: ${error.message}`));
+        });
+
+        // --- MODIFICATION: The entire initiatePayment function is no longer needed and has been removed ---
+
+    </script>
+</body>
+</html>
